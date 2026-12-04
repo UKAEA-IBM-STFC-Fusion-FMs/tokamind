@@ -37,6 +37,7 @@ from mast_utils import (
     resolve_eval_embeddings,
     validate_mast_config,
 )
+from mast_utils.tokamark_split import resolve_split_assets
 
 from mmt.checkpoints import load_best_weights
 from mmt.data import build_decoders
@@ -258,6 +259,7 @@ def main() -> None:
                 dataloader=eval_loader,
                 device=device,
                 stats=output_stats,
+                normalization_path=resolve_split_assets(cfg_mmt.model_source["data_split"])["stats_metadata_file_path"],
                 decoders=output_decoders,
                 id_to_name=id_to_name,
                 run_dir=run_dir,
