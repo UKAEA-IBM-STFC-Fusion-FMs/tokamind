@@ -8,14 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 import yaml
 
-from .benchmark_imports import (
-    RANDOM_SPLIT_TOKAMARK_DATA_SPLITS_FILE,
-    TEMPORAL_SPLIT_TOKAMARK_DATA_SPLITS_FILE,
-    RANDOM_SPLIT_SIGNALS_STATS_FILE,
-    TEMPORAL_SPLIT_SIGNALS_STATS_FILE,
-    RANDOM_SPLIT_OUTLIER_METADATA_FILE,
-    TEMPORAL_SPLIT_OUTLIER_METADATA_FILE,
-)
+from .benchmark_imports import get_split_paths
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -43,21 +36,12 @@ def resolve_split_assets(split: str) -> dict[str, str]:
 
     """
 
-    s = str(split).strip().lower()
-    if s == "random":
-        return {
-            "data_splits_file_path": RANDOM_SPLIT_TOKAMARK_DATA_SPLITS_FILE,
-            "stats_metadata_file_path": RANDOM_SPLIT_SIGNALS_STATS_FILE,
-            "outlier_metadata_file": RANDOM_SPLIT_OUTLIER_METADATA_FILE,
-        }
-    if s == "temporal":
-        return {
-            "data_splits_file_path": TEMPORAL_SPLIT_TOKAMARK_DATA_SPLITS_FILE,
-            "stats_metadata_file_path": TEMPORAL_SPLIT_SIGNALS_STATS_FILE,
-            "outlier_metadata_file": TEMPORAL_SPLIT_OUTLIER_METADATA_FILE,
-        }
-
-    raise ValueError(f"Unsupported data.split={split!r}. Allowed values: ['random', 'temporal'].")
+    paths = get_split_paths(str(split).strip().lower())
+    return {
+        "data_splits_file_path": str(paths.data_splits_file),
+        "stats_metadata_file_path": str(paths.signals_stats_file),
+        "outlier_metadata_file": str(paths.combined_outlier_file),
+    }
 
 
 # ----------------------------------------------------------------------------------------------------------------------
