@@ -134,29 +134,24 @@ class TopologyProvider:
 
     # ..................................................................................................................
     def _load_shot(self, shot_id: int) -> dict[str, np.ndarray] | None:
-        """Open one shot's Zarr once and cache the requested equilibrium arrays (``None`` on any failure)."""
+        """Open one shot once and cache the requested equilibrium arrays (``None`` on any failure)."""
 
         if shot_id in self._cache:
             return self._cache[shot_id]
 
         result: dict[str, np.ndarray] | None = None
         try:
-            import zarr  # local import: only needed when a reference metric is active
-
+            keys = self.zarr_keys | {"time"}
             if self._store_manager is not None:
-                store = self._store_manager.make_shot_store(shot_info={"shot_id": shot_id, "local": self._local})
-                equilibrium = zarr.open_group(store=store, mode="r")["equilibrium"]
+                with self._store_manager.open_shot_group({"shot_id": shot_id, "local": self._local}) as tree:
+                    eq = tree["equilibrium"].dataset
+                    arrays = {key: np.asarray(eq[key].values, dtype=np.float64) for key in keys if key in eq}
             else:
-                shot_path = self._store_root / f"{shot_id}.zarr"  # type: ignore[operator]
-                equilibrium = zarr.open_group(str(shot_path), mode="r")["equilibrium"]
-            available = set(equilibrium.keys())
+                import zarr
 
-            arrays: dict[str, np.ndarray] = {}
-            if "time" in available:
-                arrays["time"] = np.asarray(equilibrium["time"][:], dtype=np.float64)
-            for key in self.zarr_keys:
-                if key in available:
-                    arrays[key] = np.asarray(equilibrium[key][:], dtype=np.float64)
+                shot_path = self._store_root / f"{shot_id}.zarr"  # type: ignore[operator]
+                eq = zarr.open_group(str(shot_path), mode="r")["equilibrium"]
+                arrays = {key: np.asarray(eq[key][:], dtype=np.float64) for key in keys if key in eq}
             if "time" not in arrays:
                 logger.warning("TopologyProvider: shot %s has no equilibrium 'time' axis; cannot align.", shot_id)
             else:

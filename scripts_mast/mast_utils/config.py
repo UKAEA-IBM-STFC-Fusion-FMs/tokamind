@@ -23,6 +23,25 @@ MAST_DATA_SPLITS = {"random", "temporal"}
 logger = logging.getLogger("mmt.ConfigLoader")
 
 
+def mast_store_settings(data: Mapping[str, Any]) -> dict[str, Any]:
+    """Resolve the TokaMark storage format and location for the requested MAST release."""
+    version = data.get("version", "v1")
+    if version not in ("v1", "v2"):
+        raise ValueError(f"Unknown MAST data.version: {version!r}. Expected v1 or v2.")
+
+    settings = {"data_format": "zarr" if version == "v1" else "netcdf"}
+    if data.get("local", True):
+        if data.get("local_path"):
+            settings["base_local_data_path"] = data["local_path"]
+        elif version == "v2":
+            raise ValueError("Set data.local_path to the local v2 NetCDF directory.")
+    elif data.get("s3_mast_dataset_path"):
+        settings["s3_mast_dataset_path"] = data["s3_mast_dataset_path"]
+    elif version == "v2":
+        raise ValueError("Set data.s3_mast_dataset_path to the remote v2 NetCDF prefix.")
+    return settings
+
+
 def _inherit_mast_data_split(merged: MutableMapping[str, Any], phase: str) -> None:
     """
     Inherit the source run's TokaMark split for MAST warm-start and evaluation.
@@ -49,6 +68,12 @@ def _inherit_mast_data_split(merged: MutableMapping[str, Any], phase: str) -> No
 
     source_cfg = load_source_run_config_yaml(model_run_dir=Path(str(source_run_dir)))
     source_data = source_cfg.get("data") or {}
+    if phase == "eval":
+        data = merged.setdefault("data", {})
+        source_version = source_data.get("version", "v1")
+        if data.get("version", source_version) != source_version:
+            raise ValueError("MAST evaluation data.version must match the source training run.")
+        data["version"] = source_version
     if "split" not in source_data:
         return
 

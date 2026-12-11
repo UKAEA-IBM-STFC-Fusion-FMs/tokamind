@@ -51,6 +51,7 @@ from .pipeline_ops import (
     build_default_transform,
     make_collate_fn,
 )
+from .config import mast_store_settings
 from .tokamark_split import resolve_split_assets, apply_signal_stats_override
 
 
@@ -175,10 +176,8 @@ def build_mast_datasets(
     )
 
     local_flag = cfg_data.get("local", True)
-    local_path = cfg_data.get("local_path", None)
 
-    # Build store_manager_settings only when running locally and a path is provided.
-    store_settings = {"base_local_zarr_path": local_path} if (local_flag and local_path) else None
+    store_settings = mast_store_settings(cfg_data)
 
     # Initialize datasets based on phase
     if phase == "eval":

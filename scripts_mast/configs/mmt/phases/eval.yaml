@@ -13,6 +13,8 @@ runtime:
 
 data:
   local: false  # true = load from local_path (dev/laptop); false = stream from remote HPC store
+  # version: v2  # v1 (Zarr) by default; evaluation inherits the training release.
+  # s3_mast_dataset_path:  # bucket/prefix for remote v2 data
   local_path:   # used only when local: true
   subset_size: null   # None / null → uses all shots
 
