@@ -131,10 +131,10 @@ class RegionalMSEMetric:
                     counts["n_windows_scored"] += 1
                     state.windows.add(window_sse / window_cells)
 
-    def write_csvs(self, *, metrics_task_dir: Path, task_name: str) -> dict[str, Any]:
+    def write_csvs(self, *, metrics_task_dir: Path, task_name: str, normalization_path: str | Path) -> dict[str, Any]:
         """Write long-form shot/task tables and a self-describing protocol manifest."""
         root = Path(metrics_task_dir)
-        metadata = get_signals_metadata() if self._shots else {}
+        metadata = get_signals_metadata(file_path=normalization_path) if self._shots else {}
         normalization = {}
         for signal in sorted({key[0] for key in self._shots}):
             feature = FEATURES[signal]
@@ -220,7 +220,7 @@ class RegionalMSEMetric:
                     "mse_pooled": "squared_error_sum / n_cells; all valid elements equally weighted; NaN if empty",
                     "nrmse": "sqrt(shot mse) / signal std; equal mean across scored shots; NaN if empty",
                     "normalization": {
-                        "source": "tokamark.tasks.get_signals_metadata()[feature]['std']",
+                        "source": str(normalization_path),
                         "shared_across_regions": True,
                         "signals": {
                             signal: {"feature": FEATURES[signal], "std": value, "units": SIGNALS[signal]}

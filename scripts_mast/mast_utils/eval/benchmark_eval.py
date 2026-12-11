@@ -747,6 +747,7 @@ def evaluate_benchmark_and_diagnostics(  # NOSONAR - Ignore cognitive complexity
             logger.info("J_tor error map: %s", result["jtor_error_map"]["jtor_error_map_npz"])
     if regional_metric is not None:
         result["regional_mse"] = regional_metric.write_csvs(
+            normalization_path=normalization_path,
             metrics_task_dir=metrics_task_dir,
             task_name=task_name,
         )

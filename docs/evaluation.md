@@ -97,8 +97,8 @@ The regional CSVs (`regional_mse_shots.csv`, `regional_mse_task.csv`) distinguis
 `mse` (average window MSE within each shot, then average shots equally) from
 `mse_pooled` (sum of squared errors divided by the total valid-cell count).
 TokaMark NRMSE divides each shot's root MSE by the signal standard deviation,
-then averages shots equally. It uses the same TokaMark default (random-split)
-standard deviation for all three regions, regardless of evaluation split.
+then averages shots equally. All three regions use the same reference
+standard deviation as the benchmark evaluator for the selected split.
 Inside and outside NRMSE do **not** add to full-grid NRMSE.
 See the generated `regional_mse_protocol.json` for units, masks and coverage.
 
