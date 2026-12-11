@@ -44,6 +44,7 @@ from .benchmark_imports import (
     initialize_TokaMark_dataset,
     get_train_test_val_shots,
 )
+from .config import mast_store_settings
 from .tokamark_split import resolve_split_assets
 
 
@@ -123,7 +124,6 @@ def run_dct3d_tuning(  # NOSONAR - Ignore cognitive complexity
     n_shots = cfg_tune.get("n_shots", 100)
     max_windows = cfg_tune.get("max_windows", 15000)
     local_flag = cfg_data.get("local", True)
-    local_path = cfg_data.get("local_path", None)
     split_assets = resolve_split_assets(split=cfg_data["split"])
     roles_to_tune = list(roles)
     cfg_objective = cfg_tune.get("objective", {})
@@ -154,7 +154,7 @@ def run_dct3d_tuning(  # NOSONAR - Ignore cognitive complexity
         data_splits_file_path=split_assets["data_splits_file_path"],
     )
 
-    store_settings = {"base_local_zarr_path": local_path} if (local_flag and local_path) else None
+    store_settings = mast_store_settings(cfg_data)
 
     mast_dataset = initialize_MAST_dataset(
         config_task=cfg_task,
