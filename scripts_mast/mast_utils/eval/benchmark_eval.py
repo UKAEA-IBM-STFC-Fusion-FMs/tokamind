@@ -113,6 +113,7 @@ def evaluate_benchmark_and_diagnostics(  # NOSONAR - Ignore cognitive complexity
     dataloader: DataLoader,
     device: torch.device,
     stats: Mapping[str, Mapping[str, float]],
+    normalization_path: str | Path,
     decoders: Mapping[str, Any],
     id_to_name: Mapping[int, str],
     run_dir: Path,
@@ -136,6 +137,8 @@ def evaluate_benchmark_and_diagnostics(  # NOSONAR - Ignore cognitive complexity
         Standard evaluation device input.
     stats : Mapping[str, Mapping[str, float]]
         Per-signal stats dict with ``"mean"`` and ``"std"`` keys.
+    normalization_path : str | Path
+        TokaMark reference statistics for the source model's training split, used for NRMSE and NMAE.
     decoders : Mapping[str, TorchDecoder]
         Pre-built per-signal ``TorchDecoder`` instances keyed by signal name,
         as returned by ``build_decoders()``.
@@ -633,6 +636,8 @@ def evaluate_benchmark_and_diagnostics(  # NOSONAR - Ignore cognitive complexity
                     save_windows_metrics=per_window,
                     save_shot_metrics=per_shot,
                     save_task_metrics=per_task,
+                    normalization=True,
+                    normalization_path=normalization_path,
                 ),
             )
             if per_task and (task_name in df.index):
@@ -742,6 +747,7 @@ def evaluate_benchmark_and_diagnostics(  # NOSONAR - Ignore cognitive complexity
             logger.info("J_tor error map: %s", result["jtor_error_map"]["jtor_error_map_npz"])
     if regional_metric is not None:
         result["regional_mse"] = regional_metric.write_csvs(
+            normalization_path=normalization_path,
             metrics_task_dir=metrics_task_dir,
             task_name=task_name,
         )
